@@ -13,22 +13,10 @@
       </div>
 
       <div class="flex items-center space-x-2">
-        <button
-          @click="loadDefects"
-          :disabled="defectsStore.loading"
-          class="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors flex items-center space-x-1.5"
-        >
-          <svg
-            class="w-4 h-4 text-slate-500"
-            :class="{ 'animate-spin': defectsStore.loading }"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          <span>Actualizar</span>
-        </button>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span>
+          En Vivo (WebSocket Reverb)
+        </span>
       </div>
     </div>
 
@@ -328,10 +316,11 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useDefectsStore } from '../../stores/defects'
 import ResolveDefectModal from '../../components/admin/ResolveDefectModal.vue'
+import echo from '../../services/echo'
 
 const route = useRoute()
 const defectsStore = useDefectsStore()
@@ -453,5 +442,15 @@ onMounted(() => {
     searchTerm.value = String(route.query.search)
   }
   loadDefects()
+
+  // Suscripción WebSocket en tiempo real con Laravel Reverb
+  echo.channel('fleet-defects')
+    .listen('.DefectUpdated', () => {
+      loadDefects()
+    })
+})
+
+onUnmounted(() => {
+  echo.leaveChannel('fleet-defects')
 })
 </script>
