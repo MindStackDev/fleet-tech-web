@@ -55,6 +55,12 @@ const routes = [
         component: () => import('../views/admin/TelematicsView.vue'),
         meta: { requiresAdmin: true },
       },
+      {
+        path: 'tools',
+        name: 'AdminTools',
+        component: () => import('../views/admin/ToolsView.vue'),
+        meta: { requiresAdmin: true },
+      },
     ],
   },
   {
