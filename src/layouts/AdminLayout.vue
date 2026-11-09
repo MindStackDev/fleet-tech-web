@@ -1,8 +1,8 @@
 <template>
-  <div class="min-h-screen bg-slate-100 flex flex-col md:flex-row">
-    <!-- Sidebar Navegación Lateral -->
-    <aside class="w-full md:w-64 bg-slate-900 text-slate-200 flex flex-col shrink-0 border-r border-slate-800">
-      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+  <div class="h-screen bg-slate-100 flex flex-col md:flex-row overflow-hidden">
+    <!-- Sidebar Navegación Lateral Fija -->
+    <aside class="w-full md:w-64 md:h-screen bg-slate-900 text-slate-200 flex flex-col justify-between shrink-0 border-r border-slate-800 md:sticky md:top-0 z-30">
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between shrink-0">
         <div class="flex items-center space-x-3">
           <div class="w-9 h-9 rounded-lg bg-sky-500 flex items-center justify-center text-white font-bold text-lg shadow-md shadow-sky-500/20">
             FT
@@ -14,8 +14,8 @@
         </div>
       </div>
 
-      <!-- Menú de Enlaces -->
-      <nav class="p-4 space-y-1.5 flex-1">
+      <!-- Menú de Enlaces con scroll independiente si es necesario -->
+      <nav class="p-4 space-y-1.5 flex-1 overflow-y-auto">
         <router-link
           to="/admin/dashboard"
           class="flex items-center space-x-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors"
@@ -77,39 +77,54 @@
             <span class="w-2 h-2 rounded-full bg-teal-400"></span>
           </div>
         </router-link>
+
+        <router-link
+          to="/admin/tools"
+          class="flex items-center space-x-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors"
+          :class="route.name === 'AdminTools' ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white'"
+        >
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+          </svg>
+          <div class="flex items-center justify-between flex-1">
+            <span>Kits y Herramientas</span>
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          </div>
+        </router-link>
       </nav>
 
-      <!-- Perfil y Logout -->
-      <div class="p-4 border-t border-slate-800 bg-slate-900/50">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center space-x-3 min-w-0">
-            <div class="w-8 h-8 rounded-full bg-slate-700 text-sky-400 font-bold flex items-center justify-center text-xs shrink-0 border border-slate-600">
+      <!-- Perfil y Botón de Salir SIEMPRE VISIBLE Y FIJO ABAJO -->
+      <div class="p-3.5 border-t border-slate-800/80 bg-slate-950/80 shrink-0">
+        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-900/90 border border-slate-800 shadow-2xs">
+          <div class="flex items-center space-x-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-lg bg-sky-500/20 text-sky-400 font-bold flex items-center justify-center text-xs shrink-0 border border-sky-400/30">
               AD
             </div>
             <div class="min-w-0">
-              <p class="text-xs font-semibold text-white truncate">{{ authStore.user?.name || 'Administrador' }}</p>
-              <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-950 text-sky-400 border border-sky-800">
-                ADMIN
+              <p class="text-xs font-bold text-white truncate">{{ authStore.user?.name || 'Administrador' }}</p>
+              <span class="inline-block px-1.5 py-0.2 rounded text-[9px] font-bold bg-sky-950 text-sky-400 border border-sky-800">
+                ADMIN CENTRAL
               </span>
             </div>
           </div>
           <button
             @click="handleLogout"
-            title="Cerrar sesión"
-            class="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded transition-colors"
+            title="Cerrar sesión del sistema"
+            class="px-2.5 py-1.5 text-xs font-bold text-rose-400 hover:text-white bg-rose-500/10 hover:bg-rose-600 rounded-lg transition-all flex items-center space-x-1 shrink-0 border border-rose-500/20 shadow-xs"
           >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
             </svg>
+            <span>Salir</span>
           </button>
         </div>
       </div>
     </aside>
 
-    <!-- Área de Contenido Principal -->
-    <div class="flex-1 flex flex-col min-w-0">
-      <!-- Barra Superior -->
-      <header class="bg-white border-b border-slate-200 px-6 py-3.5 flex items-center justify-between shadow-xs">
+    <!-- Área de Contenido Principal con Scroll Independiente -->
+    <div class="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+      <!-- Barra Superior Fija -->
+      <header class="bg-white border-b border-slate-200 px-6 py-3.5 flex items-center justify-between shadow-xs shrink-0">
         <div>
           <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Portal de Control</span>
           <h2 class="text-base font-bold text-slate-800">{{ currentTitle }}</h2>
@@ -122,7 +137,7 @@
         </div>
       </header>
 
-      <!-- Vista de Rutas Hijas -->
+      <!-- Vista de Rutas Hijas con Scroll Vertical Fluido -->
       <main class="flex-1 p-6 overflow-y-auto">
         <router-view />
       </main>
@@ -151,6 +166,8 @@ const currentTitle = computed(() => {
       return 'Triage de Defectos y Taller Mecánico'
     case 'AdminTelematics':
       return 'Hardware Telemático & Dispositivos de Flota'
+    case 'AdminTools':
+      return 'Kits de Herramientas & Relevo de Guardia Técnica'
     default:
       return 'Panel de Administración'
   }

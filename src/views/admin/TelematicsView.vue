@@ -28,15 +28,10 @@
           <span>Registrar en Bodega</span>
         </button>
 
-        <button
-          @click="loadAllData"
-          class="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 active:bg-slate-100 transition-colors shadow-2xs flex items-center space-x-1.5"
-        >
-          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          <span>Actualizar</span>
-        </button>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span>
+          En Vivo (WebSocket Reverb)
+        </span>
       </div>
     </div>
 
@@ -423,16 +418,32 @@
 
       <!-- Buscador y Filtros de Almacén -->
       <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div class="relative w-full sm:w-80">
-          <input
-            v-model="stockSearchTerm"
-            type="text"
-            placeholder="Buscar por IMEI, SIM, modelo, serial o placa instalada..."
-            class="w-full pl-9 pr-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-none focus:border-teal-500 focus:bg-white transition-colors"
-          />
-          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
+        <div class="flex items-center gap-3 w-full sm:w-auto">
+          <div class="relative w-full sm:w-80">
+            <input
+              v-model="stockSearchTerm"
+              type="text"
+              placeholder="Buscar por IMEI, SIM, modelo, serial o placa instalada..."
+              class="w-full pl-9 pr-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-none focus:border-teal-500 focus:bg-white transition-colors"
+            />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+
+          <!-- Selector de Registros por Página -->
+          <div class="flex items-center space-x-1.5 text-xs text-slate-500 shrink-0">
+            <span class="hidden md:inline">Mostrar:</span>
+            <select
+              v-model.number="stockPerPage"
+              class="px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-700 font-semibold focus:outline-none focus:border-teal-500"
+            >
+              <option :value="10">10 / pág</option>
+              <option :value="20">20 / pág</option>
+              <option :value="30">30 / pág</option>
+              <option :value="50">50 / pág</option>
+            </select>
+          </div>
         </div>
 
         <!-- Categoría de Hardware -->
@@ -496,7 +507,7 @@
                 </td>
               </tr>
               <tr
-                v-for="item in filteredStockList"
+                v-for="item in paginatedStockList"
                 :key="item.unique_key || item.id"
                 class="hover:bg-slate-50/80 transition-colors"
               >
@@ -580,6 +591,62 @@
             </tbody>
           </table>
         </div>
+
+        <!-- Paginación de DataTable -->
+        <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+          <div class="flex items-center space-x-2">
+            <span>
+              Mostrando <strong class="text-slate-800">{{ stockStartIndex }}</strong> a <strong class="text-slate-800">{{ stockEndIndex }}</strong> de <strong class="text-slate-800">{{ filteredStockList.length }}</strong> registros
+            </span>
+            <span v-if="filteredStockList.length !== allStockFlatList.length" class="text-[11px] text-slate-400">
+              (filtrados de {{ allStockFlatList.length }})
+            </span>
+          </div>
+
+          <div class="flex items-center space-x-1">
+            <button
+              @click="goToStockPage(1)"
+              :disabled="stockCurrentPage === 1"
+              class="px-2.5 py-1 rounded border border-slate-200 bg-white font-semibold hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              title="Primera página"
+            >
+              «
+            </button>
+            <button
+              @click="goToStockPage(stockCurrentPage - 1)"
+              :disabled="stockCurrentPage === 1"
+              class="px-2.5 py-1 rounded border border-slate-200 bg-white font-semibold hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              ‹ Anterior
+            </button>
+
+            <button
+              v-for="p in visibleStockPages"
+              :key="p"
+              @click="goToStockPage(p)"
+              class="px-2.5 py-1 rounded font-semibold transition-colors"
+              :class="p === stockCurrentPage ? 'bg-teal-600 text-white shadow-2xs' : 'border border-slate-200 bg-white hover:bg-slate-100 text-slate-700'"
+            >
+              {{ p }}
+            </button>
+
+            <button
+              @click="goToStockPage(stockCurrentPage + 1)"
+              :disabled="stockCurrentPage === totalStockPages"
+              class="px-2.5 py-1 rounded border border-slate-200 bg-white font-semibold hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              Siguiente ›
+            </button>
+            <button
+              @click="goToStockPage(totalStockPages)"
+              :disabled="stockCurrentPage === totalStockPages"
+              class="px-2.5 py-1 rounded border border-slate-200 bg-white font-semibold hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              title="Última página"
+            >
+              »
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -606,12 +673,13 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useTelematicsStore } from '../../stores/telematics'
 import TelematicsModal from '../../components/admin/TelematicsModal.vue'
 import TelematicsPingModal from '../../components/admin/TelematicsPingModal.vue'
 import AddStockItemModal from '../../components/admin/AddStockItemModal.vue'
+import echo from '../../services/echo'
 
 const route = useRoute()
 const telematicsStore = useTelematicsStore()
@@ -758,6 +826,53 @@ const filteredStockList = computed(() => {
   })
 })
 
+// Paginación DataTable para Almacén de Bodega
+const stockPerPage = ref(20)
+const stockCurrentPage = ref(1)
+
+watch([stockSearchTerm, stockCategoryFilter, stockPerPage], () => {
+  stockCurrentPage.value = 1
+})
+
+const totalStockPages = computed(() => Math.ceil(filteredStockList.value.length / stockPerPage.value) || 1)
+
+const paginatedStockList = computed(() => {
+  const start = (stockCurrentPage.value - 1) * stockPerPage.value
+  return filteredStockList.value.slice(start, start + stockPerPage.value)
+})
+
+const stockStartIndex = computed(() => {
+  if (filteredStockList.value.length === 0) return 0
+  return (stockCurrentPage.value - 1) * stockPerPage.value + 1
+})
+
+const stockEndIndex = computed(() => {
+  return Math.min(stockCurrentPage.value * stockPerPage.value, filteredStockList.value.length)
+})
+
+const visibleStockPages = computed(() => {
+  const total = totalStockPages.value
+  const current = stockCurrentPage.value
+  const pages = []
+  let start = Math.max(1, current - 2)
+  let end = Math.min(total, start + 4)
+  if (end - start < 4) {
+    start = Math.max(1, end - 4)
+  }
+  for (let i = start; i <= end; i++) {
+    if (i >= 1 && i <= total) {
+      pages.push(i)
+    }
+  }
+  return pages
+})
+
+const goToStockPage = (page) => {
+  if (page >= 1 && page <= totalStockPages.value) {
+    stockCurrentPage.value = page
+  }
+}
+
 const getItemTypeBadgeClass = (type) => {
   switch (type) {
     case 'gps': return 'bg-teal-100 text-teal-800'
@@ -804,5 +919,15 @@ onMounted(() => {
     searchTerm.value = String(route.query.search)
   }
   loadAllData()
+
+  // Suscripción WebSocket en tiempo real con Laravel Reverb
+  echo.channel('telematics-inventory')
+    .listen('.HardwareStockUpdated', () => {
+      loadAllData()
+    })
+})
+
+onUnmounted(() => {
+  echo.leaveChannel('telematics-inventory')
 })
 </script>
