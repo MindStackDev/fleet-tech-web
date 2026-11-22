@@ -579,7 +579,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
-import axios from 'axios'
+import api from '@/api/client'
 import echo from '../../services/echo'
 
 const activeTab = ref('inventory') // 'inventory' | 'handovers'
@@ -625,7 +625,7 @@ const assignForm = ref({
 
 const fetchTools = async () => {
   try {
-    const res = await axios.get('/api/v1/tools', { params: { per_page: 100 } })
+    const res = await api.get('/tools', { params: { per_page: 100 } })
     if (res.data.success) {
       toolsList.value = res.data.data
       if (res.data.metrics) metrics.value = res.data.metrics
@@ -637,7 +637,7 @@ const fetchTools = async () => {
 
 const fetchHandovers = async () => {
   try {
-    const res = await axios.get('/api/v1/tools/handovers')
+    const res = await api.get('/tools/handovers')
     if (res.data.success) {
       handoversList.value = res.data.data
     }
@@ -648,7 +648,7 @@ const fetchHandovers = async () => {
 
 const fetchTechnicians = async () => {
   try {
-    const res = await axios.get('/api/v1/admin/operators')
+    const res = await api.get('/admin/operators')
     if (res.data.success) {
       techniciansList.value = res.data.data
     }
@@ -726,7 +726,7 @@ const openSignatureModal = (handover) => {
 const submitAddTool = async () => {
   isSubmitting.value = true
   try {
-    const res = await axios.post('/api/v1/tools', newToolForm.value)
+    const res = await api.post('/tools', newToolForm.value)
     if (res.data.success) {
       isAddModalOpen.value = false
       toastMsg.value = `Herramienta ${res.data.data.name} registrada exitosamente.`
@@ -744,7 +744,7 @@ const submitAssignTool = async () => {
   if (!selectedTool.value) return
   isSubmitting.value = true
   try {
-    const res = await axios.post(`/api/v1/tools/${selectedTool.value.id}/assign`, assignForm.value)
+    const res = await api.post(`/tools/${selectedTool.value.id}/assign`, assignForm.value)
     if (res.data.success) {
       isAssignModalOpen.value = false
       toastMsg.value = `Herramienta asignada correctamente.`
